@@ -8,10 +8,13 @@ Requisito: Node.js 20.9 ou mais recente.
 npm install
 cp .env.example .env
 npm run db:setup
+npx prisma db seed
 npm run dev
 ```
 
 Abra `http://localhost:3000`. O `npm install` já gera o cliente do Prisma (`postinstall`), e o `db:setup` aplica as migrations no SQLite local (`dev.db`, fora do Git).
+
+Gere o segredo com `npx auth secret` antes de usar o login. O seed local cria Ana (`ana@exemplo.com`, Aurora Tech), Bruno (`bruno@exemplo.com`, Nexo Dados) e Carla (`carla@exemplo.com`, candidata). A senha de demonstração é `leque1234`. Consulte [as regras de acesso](PERMISSOES.md).
 
 ## Equipe e frentes
 

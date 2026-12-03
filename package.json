@@ -2,6 +2,9 @@
   "name": "leque-de-vagas",
   "version": "0.1.0",
   "private": true,
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +15,9 @@
   },
   "dependencies": {
     "@prisma/client": "^6",
+    "bcryptjs": "^3.0.3",
     "next": "16.4.1",
+    "next-auth": "^5.0.0-beta.32",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4"

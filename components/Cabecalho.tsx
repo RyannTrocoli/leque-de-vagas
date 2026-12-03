@@ -11,6 +11,7 @@ export default function Cabecalho() {
             <li><MenuLink href="/">Inicio</MenuLink></li>
             <li><MenuLink href="/vagas">Vagas</MenuLink></li>
             <li><MenuLink href="/empresas">Empresas</MenuLink></li>
+            <li><MenuLink href="/painel">Minha conta</MenuLink></li>
           </ul>
         </nav>
       </div>

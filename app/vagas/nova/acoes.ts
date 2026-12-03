@@ -5,11 +5,16 @@ import { redirect } from "next/navigation";
 import { buscarEmpresa, guardarVaga } from "@/lib/api";
 import { EsquemaDaVaga } from "@/lib/esquemas";
 import type { Estado, Vaga } from "@/lib/tipos";
+import { podePublicar } from "@/lib/permissoes";
+import { usuarioAtual } from "@/lib/sessao";
 
 export async function criarVaga(_: Estado, dados: FormData): Promise<Estado> {
+  const quem = await usuarioAtual();
+  if (!podePublicar(quem)) {
+    return { ok: false, erros: {}, valores: {}, mensagem: "Entre com uma conta de empresa para publicar." };
+  }
   const valores = {
     titulo: String(dados.get("titulo") ?? ""),
-    empresaSlug: String(dados.get("empresaSlug") ?? ""),
     area: String(dados.get("area") ?? ""),
     senioridade: String(dados.get("senioridade") ?? ""),
     local: String(dados.get("local") ?? ""),
@@ -33,12 +38,13 @@ export async function criarVaga(_: Estado, dados: FormData): Promise<Estado> {
     };
   }
 
-  const empresa = await buscarEmpresa(resultado.data.empresaSlug);
+  const empresa = await buscarEmpresa(quem.empresaSlug);
   if (!empresa) {
     return {
       ok: false,
-      erros: { empresaSlug: "Escolha uma empresa existente." },
+      erros: {},
       valores: valoresParaEstado,
+      mensagem: "A empresa vinculada à sua conta não foi encontrada.",
     };
   }
 
@@ -55,7 +61,8 @@ export async function criarVaga(_: Estado, dados: FormData): Promise<Estado> {
     publicadaEm: new Date().toISOString().slice(0, 10),
   };
 
-  await guardarVaga(vaga);
+  await guardarVaga(vaga, quem.id);
   revalidatePath("/vagas");
+  revalidatePath("/painel");
   redirect(`/vagas/${vaga.id}`);
 }

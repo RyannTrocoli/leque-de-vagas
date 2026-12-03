@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { arquivar } from "@/app/vagas/acoes";
-import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import CardDeVaga from "@/components/CardDeVaga";
 import Filtros from "@/components/Filtros";
 import type { Vaga } from "@/lib/tipos";
@@ -30,16 +28,7 @@ export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
       {visiveis.length ? (
         <div className="grade-vagas">
           {visiveis.map((vaga) => (
-            <CardDeVaga
-              vaga={vaga}
-              key={vaga.id}
-              acao={
-                <form action={arquivar}>
-                  <input type="hidden" name="id" value={vaga.id} />
-                  <BotaoDeEnviar texto="Arquivar" pendente="Arquivando…" className="botao-texto perigo" />
-                </form>
-              }
-            />
+            <CardDeVaga vaga={vaga} key={vaga.id} />
           ))}
         </div>
       ) : (
