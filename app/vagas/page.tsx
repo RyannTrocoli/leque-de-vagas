@@ -9,12 +9,14 @@ export const metadata: Metadata = { title: "Vagas", description: "Busque e filtr
 
 export default function PaginaDeVagas() {
   return (
-    <div className="container pagina-listagem">
-      <header className="topo-pagina topo-com-numeros">
-        <div><span className="sobretitulo">Oportunidades abertas</span><h1>Vagas que fazem sentido para o seu momento.</h1></div>
+    <main className="mx-auto w-[min(calc(100%_-_2rem),72rem)] sm:w-[min(calc(100%_-_4rem),72rem)] grid gap-8">
+      <header className="grid gap-4 rounded-2xl bg-hero p-5 text-sobre-hero sm:flex sm:items-end sm:justify-between sm:p-8">
+        <h1>Explore as vagas</h1>
+        <div className="text-suave-hero [&_*]:text-inherit">
         <Suspense fallback={<EsqueletoNumeros />}><NumerosDoCatalogo /></Suspense>
+        </div>
       </header>
       <Suspense fallback={<EsqueletoLista />}><ListagemDeVagas /></Suspense>
-    </div>
+    </main>
   );
 }

@@ -4,9 +4,8 @@ export const metadata: Metadata = { title: "Termos de uso" };
 
 export default function Termos() {
   return (
-    <main className="texto-longo">
-      <header className="topo-pagina">
-        <span className="sobretitulo">Institucional</span>
+    <main className="max-w-[68ch] space-y-4 leading-relaxed text-suave">
+      <header className="space-y-2">
         <h1>Termos de uso</h1>
         <p>Condições básicas para utilizar o Leque de Vagas.</p>
       </header>

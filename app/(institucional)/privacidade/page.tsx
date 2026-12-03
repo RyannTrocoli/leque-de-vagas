@@ -4,9 +4,8 @@ export const metadata: Metadata = { title: "Privacidade" };
 
 export default function Privacidade() {
   return (
-    <main className="texto-longo">
-      <header className="topo-pagina">
-        <span className="sobretitulo">Institucional</span>
+    <main className="max-w-[68ch] space-y-4 leading-relaxed text-suave">
+      <header className="space-y-2">
         <h1>Privacidade</h1>
         <p>Como os dados enviados em uma candidatura são utilizados neste projeto.</p>
       </header>

@@ -58,9 +58,38 @@ O resultado de `npm run build` será registrado aqui quando a base Next.js e as 
 
 ## Base do projeto
 
-- Next.js 16 com App Router, TypeScript, ESLint e alias `@/*`. **Sem Tailwind**: ele entra na aula 08, então até lá o estilo é CSS comum em `app/globals.css`.
+- Next.js 16 com App Router, TypeScript, ESLint e alias `@/*`. A aula 08 usa Tailwind CSS 4 com tokens em `app/globals.css`.
 - `cacheComponents` fica desligado no `next.config.ts`. O projeto segue o modelo das aulas 04 a 06: `fetch` com `revalidate`, `generateStaticParams` e rotas estáticas (○/●) e dinâmicas (ƒ).
 - Prisma fixado na versão 6, porque o `schema.prisma` usa `url = env("DATABASE_URL")`, formato que a versão 7 não aceita mais.
+
+## O design do projeto
+
+A página inicial começa pela busca. O mural mostra a lista e a prévia lado a lado no desktop e abre cada ficha em uma página própria no celular. Space Grotesk e Manrope são servidas localmente com Fontsource. O tema segue a preferência do sistema.
+
+| Token | Uso | Claro | Escuro |
+| --- | --- | --- | --- |
+| `papel` | Fundo da página | `#f5f6fb` | `#14172a` |
+| `superficie` | Formulários e painéis | `#ffffff` | `#1c213a` |
+| `tinta` | Texto principal | `#161a32` | `#f4f5ff` |
+| `suave` | Texto de apoio | `#4d5571` | `#c1c7df` |
+| `linha` | Divisores | `#d2d6e5` | `#454d6d` |
+| `campo` | Borda de controles | `#757d99` | `#8994b8` |
+| `marca` | Ações principais e foco | `#3438ad` | `#bec5ff` |
+| `sobre-marca` | Texto sobre a cor da marca | `#ffffff` | `#18204d` |
+| `destaque` | Ação em superfície de destaque | `#d5f879` | `#d5f879` |
+| `sobre-destaque` | Texto sobre o destaque | `#20253a` | `#20253a` |
+| `sucesso` | Texto de confirmação | `#24543a` | `#d0e8c4` |
+| `fundo-sucesso` | Superfície de confirmação | `#dce9d7` | `#304b39` |
+| `perigo` | Erros e arquivamento | `#992f24` | `#ffb5aa` |
+| `fundo-perigo` | Superfície de erro | `#f8e1db` | `#522f2a` |
+| `hero` | Fundo dos cabeçalhos de destaque | `#20248c` | `#20248c` |
+| `sobre-hero` | Texto principal sobre o destaque | `#ffffff` | `#ffffff` |
+| `suave-hero` | Texto de apoio sobre o destaque | `#e3e5ff` | `#e3e5ff` |
+| `hero-foto` | Fundo da fotografia enquanto carrega | `#b2c9ca` | `#b2c9ca` |
+
+`Botao`, `Campo`, `CampoLongo` e `Selecao` ficam em `components/ui`. Os estados usam os próprios atributos de acessibilidade. Para revisar, navegue por Tab, troque as abas de uma empresa com as setas e envie formulários incompletos para conferir a descrição dos erros.
+
+O painel de filtros adapta o [Sheet do shadcn/ui](https://ui.shadcn.com/docs/components/radix/sheet) aos tokens do projeto, com foco contido, fechamento por Escape e retorno ao gatilho. A fotografia da capa foi gerada para o projeto e é usada como ilustração.
 
 ### Link ativo no menu
 
