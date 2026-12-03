@@ -4,9 +4,7 @@ import { useActionState } from "react";
 import { criarVaga } from "@/app/vagas/nova/acoes";
 import { ESTADO_INICIAL } from "@/lib/tipos";
 
-type EmpresaDaLista = { slug: string; nome: string };
-
-export default function FormularioNovaVaga({ empresas }: { empresas: EmpresaDaLista[] }) {
+export default function FormularioNovaVaga() {
   const [estado, acao] = useActionState(criarVaga, ESTADO_INICIAL);
 
   return (
@@ -16,14 +14,6 @@ export default function FormularioNovaVaga({ empresas }: { empresas: EmpresaDaLi
         Titulo da vaga
         <input name="titulo" defaultValue={estado.valores.titulo} />
         {estado.erros.titulo && <small>{estado.erros.titulo}</small>}
-      </label>
-      <label>
-        Empresa
-        <select name="empresaSlug" defaultValue={estado.valores.empresaSlug ?? ""}>
-          <option value="">Selecione</option>
-          {empresas.map((empresa) => <option key={empresa.slug} value={empresa.slug}>{empresa.nome}</option>)}
-        </select>
-        {estado.erros.empresaSlug && <small>{estado.erros.empresaSlug}</small>}
       </label>
       <label>
         Area

@@ -4,6 +4,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { guardarEmpresa } from "@/lib/api";
 import { EsquemaDaEmpresa } from "@/lib/esquemas";
 import type { Estado } from "@/lib/tipos";
+import { podeEditarEmpresa } from "@/lib/permissoes";
+import { usuarioAtual } from "@/lib/sessao";
 
 // Dois parametros: com useActionState o Next chama (estadoAnterior, formData).
 export async function salvarEmpresa(_: Estado, dados: FormData): Promise<Estado> {
@@ -13,6 +15,9 @@ export async function salvarEmpresa(_: Estado, dados: FormData): Promise<Estado>
     sobre: String(dados.get("sobre") ?? ""),
     site: String(dados.get("site") ?? ""),
   };
+  if (!podeEditarEmpresa(await usuarioAtual(), valores.slug)) {
+    return { ok: false, erros: {}, valores: {}, mensagem: "Você não pode editar o perfil desta empresa." };
+  }
 
   // Toda Server Action e um endereco publico: valida antes de usar qualquer dado.
   const resultado = EsquemaDaEmpresa.safeParse(valores);

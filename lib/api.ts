@@ -84,18 +84,14 @@ export async function buscarEmpresa(slug: string): Promise<Empresa | undefined> 
   return (await empresasPublicadas()).find((empresa) => empresa.slug === slug);
 }
 
-export async function guardarVaga(vaga: Vaga): Promise<void> {
-  await prisma.vaga.create({ data: vaga });
+export async function guardarVaga(vaga: Vaga, autorId: string): Promise<void> {
+  await prisma.vaga.create({ data: { ...vaga, autorId } });
 }
 
-export async function arquivarVaga(id: string): Promise<void> {
-  const vaga = await buscarVaga(id);
-  if (!vaga) return;
-  // O registro preserva uma vaga do JSON mesmo se ela ainda não existia no banco.
-  await prisma.vaga.upsert({
-    where: { id },
-    create: { ...vaga, arquivada: true },
-    update: { arquivada: true },
+export async function arquivarVaga(id: string, autorId: string): Promise<void> {
+  await prisma.vaga.updateMany({
+    where: { id, autorId, arquivada: false },
+    data: { arquivada: true },
   });
 }
 
@@ -115,26 +111,29 @@ export async function contarVagas(): Promise<{ total: number; iniciantes: number
   };
 }
 
-export async function guardarCandidatura(candidatura: Candidatura): Promise<boolean> {
+export async function guardarCandidatura(candidatura: Candidatura, pessoaId: string): Promise<boolean> {
   const vaga = await buscarVaga(candidatura.vagaId);
   if (!vaga) return false;
 
-  await prisma.vaga.upsert({
-    where: { id: vaga.id },
-    create: vaga,
-    update: {},
+  return prisma.$transaction(async (banco) => {
+    const registrada = await banco.vaga.upsert({
+      where: { id: vaga.id },
+      create: vaga,
+      update: {},
+      select: { arquivada: true },
+    });
+    if (registrada.arquivada) return false;
+    await banco.candidatura.create({
+      data: {
+        vagaId: vaga.id,
+        pessoaId,
+        nome: candidatura.nome,
+        email: candidatura.email,
+        habilidades: JSON.stringify(candidatura.habilidades),
+      },
+    });
+    return true;
   });
-
-  await prisma.candidatura.create({
-    data: {
-      vagaId: candidatura.vagaId,
-      nome: candidatura.nome,
-      email: candidatura.email,
-      habilidades: JSON.stringify(candidatura.habilidades),
-    },
-  });
-
-  return true;
 }
 
 export async function contarCandidaturasDaVaga(vagaId: string): Promise<number> {

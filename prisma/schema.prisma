@@ -21,6 +21,8 @@ model Vaga {
   criadaEm        DateTime @default(now())
   arquivada       Boolean  @default(false)
   candidaturas    Candidatura[]
+  autorId         String?
+  autor           Pessoa? @relation(fields: [autorId], references: [id])
 }
 
 // Frente 2. O slug e a chave porque ja era o identificador do projeto:
@@ -41,4 +43,17 @@ model Candidatura {
   email       String
   habilidades String
   criadaEm    DateTime @default(now())
+  pessoaId    String?
+  pessoa      Pessoa? @relation(fields: [pessoaId], references: [id])
+}
+
+model Pessoa {
+  id           String @id @default(uuid())
+  nome         String
+  email        String @unique
+  senhaHash    String
+  papel        String @default("candidata")
+  empresaSlug  String?
+  vagas        Vaga[]
+  candidaturas Candidatura[]
 }

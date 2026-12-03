@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const EsquemaDaVaga = z.object({
   titulo: z.string().trim().min(8, "Informe um titulo com pelo menos 8 caracteres."),
-  empresaSlug: z.string().trim().min(1, "Escolha uma empresa."),
   area: z.string().trim().min(1, "Escolha uma area."),
   senioridade: z.string().trim().min(1, "Escolha a senioridade."),
   local: z.string().trim().min(3, "Informe o modelo de trabalho ou a cidade."),
@@ -22,7 +21,5 @@ export const EsquemaDoArquivo = z.object({ id: z.string().trim().min(1) });
 
 export const EsquemaDaCandidatura = z.object({
   vagaId: z.string().trim().min(1, "Vaga inválida."),
-  nome: z.string().trim().min(3, "Informe um nome com pelo menos 3 caracteres."),
-  email: z.email("Informe um e-mail válido."),
   habilidades: z.array(z.string().trim().min(1)).min(1, "Escolha pelo menos uma habilidade."),
 });

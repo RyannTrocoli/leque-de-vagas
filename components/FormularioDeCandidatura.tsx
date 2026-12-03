@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { enviarCandidatura } from "@/app/vagas/[id]/acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import { ESTADO_INICIAL } from "@/lib/tipos";
@@ -36,24 +37,13 @@ export default function FormularioDeCandidatura({ vagaId, tituloDaVaga }: Props)
   return (
     <section>
       <h2>Candidate-se</h2>
+      <p>Usaremos o nome e o e-mail da sua conta. <Link href="/login">Entrar</Link></p>
       <form action={acao} className="formulario" noValidate>
         <input type="hidden" name="vagaId" value={vagaId} />
 
         {estado.mensagem && !estado.ok && (
           <p className="aviso erro-geral" role="alert">{estado.mensagem}</p>
         )}
-
-        <label>
-          Nome
-          <input name="nome" autoComplete="name" defaultValue={estado.valores.nome} />
-          {estado.erros.nome && <small>{estado.erros.nome}</small>}
-        </label>
-
-        <label>
-          E-mail
-          <input name="email" type="email" autoComplete="email" defaultValue={estado.valores.email} />
-          {estado.erros.email && <small>{estado.erros.email}</small>}
-        </label>
 
         <fieldset className="campo">
           <legend>Habilidades</legend>
