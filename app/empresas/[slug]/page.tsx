@@ -30,14 +30,13 @@ export default async function PaginaDaEmpresa({ params }: Props) {
   const iniciais = empresa.nome.split(" ").map((parte) => parte[0]).join("").slice(0, 2);
 
   return (
-    <main className="container pagina-detalhe">
-      <Link className="link-voltar" href="/empresas">← Voltar para as empresas</Link>
-      <header className="cabecalho-empresa">
-        <span className="marca-simbolo grande" aria-hidden="true">{iniciais}</span>
+    <main className="mx-auto w-[min(calc(100%_-_2rem),72rem)] sm:w-[min(calc(100%_-_4rem),72rem)] max-w-4xl space-y-8">
+      <Link className="inline-block text-sm font-bold text-suave hover:underline" href="/empresas">← Voltar para as empresas</Link>
+      <header className="flex flex-wrap items-center gap-5 rounded-2xl bg-hero p-5 text-sobre-hero sm:p-8">
+        <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-destaque font-display text-3xl font-bold text-sobre-destaque" aria-hidden="true">{iniciais}</span>
         <div>
-          <span className="sobretitulo">Empresa</span>
           <h1>{empresa.nome}</h1>
-          <div className="links-empresa">
+          <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-suave-hero underline">
             <a href={empresa.site} target="_blank" rel="noreferrer">Visitar site ↗</a>
           </div>
         </div>

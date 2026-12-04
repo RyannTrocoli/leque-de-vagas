@@ -1,19 +1,20 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import Botao, { type Variante } from "@/components/ui/Botao";
 
 type Props = {
   texto: string;
   pendente: string;
-  className?: string;
+  variante?: Variante;
 };
 
-export default function BotaoDeEnviar({ texto, pendente, className }: Props) {
+export default function BotaoDeEnviar({ texto, pendente, variante }: Props) {
   const { pending } = useFormStatus();
 
   return (
-    <button type="submit" className={className} disabled={pending}>
+    <Botao type="submit" variante={variante} disabled={pending}>
       {pending ? pendente : texto}
-    </button>
+    </Botao>
   );
 }
