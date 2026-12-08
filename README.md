@@ -39,6 +39,8 @@ A equipe tem três pessoas. Combinado com a professora, a frente 4 é rotativa e
 | `/vagas` | Mural de vagas com filtros e números |
 | `/vagas/[id]` | Detalhes de uma vaga |
 | `/vagas/nova` | Formulário para publicar uma vaga |
+| `/vagas/[id]/editar` | Editar e apagar a vaga, só para quem publicou (aula 10) |
+| `/painel` | Empresa: suas vagas com Editar, Arquivar e Apagar, e as arquivadas com Desarquivar. Candidata: suas candidaturas com Desistir. Todos: apagar a própria conta |
 | `/api/vagas` | Vagas ativas em JSON |
 | `/` | Apresentação do produto |
 | `/empresas` | Lista de empresas e quantas vagas cada uma tem |

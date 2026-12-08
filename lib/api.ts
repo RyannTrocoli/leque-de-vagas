@@ -58,6 +58,16 @@ export async function guardarVaga(vaga: VagaNova, autorId: string) {
   return gravar<Vaga>("POST", "/vagas", { ...vaga, autorId });
 }
 
+/** (aula 10) O PUT manda a vaga inteira: o que a API guarda é o que o formulário mostrou. */
+export async function trocarVaga(id: string, vaga: VagaNova) {
+  return gravar<Vaga>("PUT", `/vagas/${encodeURIComponent(id)}`, vaga);
+}
+
+/** (aula 10) Responde 204, sem corpo. As candidaturas da vaga, quem apaga junto é a API. */
+export async function apagarVaga(id: string) {
+  return gravar<null>("DELETE", `/vagas/${encodeURIComponent(id)}`);
+}
+
 /* ─── FRENTE 2 · EMPRESAS ───────────────────────────────────────────────── */
 
 export async function listarEmpresas(): Promise<Empresa[]> {
@@ -97,6 +107,21 @@ export async function listarCandidaturasDe(pessoaId: string): Promise<Candidatur
   return (await ler<CandidaturaComVaga[]>(`/pessoas/${encodeURIComponent(pessoaId)}/candidaturas`, "candidaturas")) ?? [];
 }
 
+/** (aula 10 · frente 3) Apagar a conta. As candidaturas vão junto; quem publicou vaga recebe 409. */
+export async function apagarPessoa(id: string) {
+  return gravar<null>("DELETE", `/pessoas/${encodeURIComponent(id)}`);
+}
+
+/** (aula 10 · frente 4) Uma candidatura: a ação de desistir pergunta de quem ela é. */
+export async function buscarCandidatura(id: string): Promise<Candidatura | undefined> {
+  return ler<Candidatura>(`/candidaturas/${encodeURIComponent(id)}`, "candidaturas");
+}
+
+/** (aula 10 · frente 4) Desistir. */
+export async function apagarCandidatura(id: string) {
+  return gravar<null>("DELETE", `/candidaturas/${encodeURIComponent(id)}`);
+}
+
 /** Quantas candidaturas uma vaga tem. */
 export async function contarCandidaturas(vagaId: string): Promise<number> {
   const lista = await ler<Candidatura[]>(`/vagas/${encodeURIComponent(vagaId)}/candidaturas`, "candidaturas");
@@ -116,6 +141,16 @@ export async function buscarNumeros(): Promise<Numeros> {
 /** PATCH, e não PUT: só um campo muda, e a vaga continua inteira na API. */
 export async function arquivarVaga(id: string) {
   return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada: true });
+}
+
+/** (aula 10 · frente 1) O caminho de volta: o mesmo PATCH, com false. */
+export async function desarquivarVaga(id: string) {
+  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, { arquivada: false });
+}
+
+/** (aula 10 · frente 1) As arquivadas de UMA pessoa. Sem o filtro, a API só manda as abertas. */
+export async function listarArquivadasDoAutor(autorId: string): Promise<Vaga[]> {
+  return (await ler<Vaga[]>(`/vagas?autor=${encodeURIComponent(autorId)}&arquivada=true`, "vagas")) ?? [];
 }
 
 /* ─── O LOGIN ─────────────────────────────────────────────────────────────

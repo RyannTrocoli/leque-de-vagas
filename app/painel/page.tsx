@@ -2,13 +2,16 @@ import Link from "next/link";
 import { Building2, BriefcaseBusiness, LogOut, UserRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import { signOut } from "@/auth";
-import { arquivar } from "@/app/vagas/acoes";
+import { arquivar, desarquivar } from "@/app/vagas/acoes";
+import { apagar } from "@/app/vagas/[id]/editar/acoes";
+import BotaoDeApagar from "@/components/BotaoDeApagar";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
-import { podeArquivar, podeCandidatar, podeEditarEmpresa, podePublicar } from "@/lib/permissoes";
+import { podeArquivar, podeCandidatar, podeEditarEmpresa, podeEditarVaga, podePublicar } from "@/lib/permissoes";
 import CardDeVaga from "@/components/CardDeVaga";
 import Botao, { estiloBotao } from "@/components/ui/Botao";
-import { contarCandidaturas, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
+import { contarCandidaturas, listarArquivadasDoAutor, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
 import { usuarioAtual } from "@/lib/sessao";
+import { apagarConta, desistir } from "./acoes";
 
 export default async function Painel() {
   const quem = await usuarioAtual();
@@ -16,8 +19,9 @@ export default async function Painel() {
 
   const empresa = podePublicar(quem) ? quem.empresaSlug : null;
   // (aula 09) As duas listas vêm da API, já filtradas por quem está no painel.
-  const [vagasDoAutor, candidaturas] = await Promise.all([
+  const [vagasDoAutor, arquivadas, candidaturas] = await Promise.all([
     empresa ? listarVagasDoAutor(quem.id) : [],
+    empresa ? listarArquivadasDoAutor(quem.id) : [], // frente 1 · aula 10
     podeCandidatar(quem) ? listarCandidaturasDe(quem.id) : [],
   ]);
   /* O _count do Prisma não existe na API. Escolhemos manter o número no painel
@@ -42,6 +46,12 @@ export default async function Painel() {
         }}>
           <Botao type="submit" variante="secundario"><LogOut size={16} aria-hidden /> Sair</Botao>
         </form>
+        {/* Frente 3 · aula 10: a conta de quem está na sessão, e só ela. */}
+        <section className="grid gap-2 border-t border-linha pt-3" aria-labelledby="apagar-conta">
+          <h2 id="apagar-conta" className="text-sm font-extrabold">Apagar a conta</h2>
+          <p className="text-xs text-suave">A conta some, e as suas candidaturas vão junto. Não tem volta.</p>
+          <BotaoDeApagar acao={apagarConta} pergunta="Apagar a sua conta? As suas candidaturas vão junto." texto="Apagar a minha conta" enviando="Apagando…" />
+        </section>
       </header>
       <div className="grid min-w-0 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-hero p-5 text-sobre-hero sm:p-7">
@@ -57,17 +67,45 @@ export default async function Painel() {
                 <CardDeVaga key={vaga.id} vaga={vaga} acao={
                   <div className="flex flex-wrap items-center gap-4">
                     <p className="text-sm text-suave">{vaga.candidaturas} candidatura(s)</p>
+                    {/* Aula 10: o editar mora no painel, como o arquivar. A página da vaga é igual para todo mundo (●). */}
+                    {podeEditarVaga(quem, vaga) && <Link className={estiloBotao("secundario")} href={`/vagas/${vaga.id}/editar`}>Editar</Link>}
                     {!vaga.arquivada && podeArquivar(quem, vaga) && (
                       <form action={arquivar}>
                         <input type="hidden" name="id" value={vaga.id} />
                         <BotaoDeEnviar texto="Arquivar" pendente="Arquivando…" variante="perigo" />
                       </form>
                     )}
+                    {/* Frente 2 · aula 10: a MESMA ação da página de editar. */}
+                    {podeEditarVaga(quem, vaga) && (
+                      <BotaoDeApagar
+                        acao={apagar.bind(null, vaga.id)}
+                        pergunta={`Apagar "${vaga.titulo}"? As candidaturas dela vão junto.`}
+                        texto="Apagar"
+                        enviando="Apagando…"
+                      />
+                    )}
                   </div>
                 } />
               ))}
             </div>
           )}
+        </section>
+      )}
+      {/* Frente 1 · aula 10: o caminho de volta do arquivar. */}
+      {empresa && arquivadas.length > 0 && (
+        <section className="space-y-3" aria-labelledby="arquivadas">
+          <h2 id="arquivadas">Arquivadas</h2>
+          <ul className="grid gap-3">
+            {arquivadas.map((vaga) => (
+              <li key={vaga.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-linha bg-superficie p-4">
+                <Link className="font-bold hover:underline" href={`/vagas/${vaga.id}`}>{vaga.titulo}</Link>
+                <form action={desarquivar}>
+                  <input type="hidden" name="id" value={vaga.id} />
+                  <BotaoDeEnviar texto="Desarquivar" pendente="Desarquivando…" variante="secundario" />
+                </form>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {podeCandidatar(quem) && (
@@ -80,6 +118,13 @@ export default async function Painel() {
                 <span className="font-bold">{c.vaga ? <Link href={`/vagas/${c.vaga.id}`}>{c.vaga.titulo}</Link> : "Vaga removida"}</span>
                 {/* enviadaEm chega como texto ISO pelo JSON: o Date nasce aqui. */}
                 <span className="text-sm text-suave">{c.vaga?.empresa ?? "—"} · enviada em {new Date(c.enviadaEm).toLocaleDateString("pt-BR")}</span>
+                {/* Frente 4 · aula 10: só da própria candidatura; a ação confere na API. */}
+                <BotaoDeApagar
+                  acao={desistir.bind(null, c.id)}
+                  pergunta={`Desistir da candidatura${c.vaga ? ` a "${c.vaga.titulo}"` : ""}?`}
+                  texto="Desistir"
+                  enviando="Desistindo…"
+                />
               </li>
             ))}
           </ul>
