@@ -9,7 +9,12 @@ O contrato que as telas usam continua escrito a mao em `lib/tipos.ts`. Desde a a
 
 ## Vaga (frente 1 · Ryann)
 
-_A preencher pelo Ryann._
+- **Quem dá o quê:** o formulário manda só a `VagaNova` (título, área, senioridade, local, `aceitaIniciante` e descrição). A empresa (`empresaSlug`) e o autor (`autorId`) vêm da sessão; o `id`, a `publicadaEm`, o nome da empresa e a `arquivada` vêm da API.
+- **Publicar** é um `POST /vagas`, e a ação redireciona para o `id` que a API devolveu. **Editar** é um `PUT /vagas/{id}` com a vaga inteira. **Apagar** é um `DELETE /vagas/{id}`; as candidaturas da vaga são apagadas pela API.
+- **Arquivar e desarquivar** são o mesmo `PATCH /vagas/{id}`, com `arquivada: true` ou `false`. O `GET /vagas` só devolve as abertas; o painel pede as arquivadas de quem publicou com `?autor={id}&arquivada=true`.
+- **Os números do mural** vêm do `GET /numeros` (total de vagas abertas e quantas aceitam iniciantes). Nenhuma lista é baixada só para ser contada.
+- Toda escrita chama `updateTag("vagas")`: o mural, os números, a página da empresa e o painel buscam de novo.
+- O `dados/vagas.json` continua no repositório para o `POST /importar` da API.
 
 ## Empresa (frente 2 · Adryano)
 
