@@ -6,8 +6,12 @@ build/
 *.log
 .env*
 !.env.example
-*.db
-*.db-journal
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# aula 06 a 10: o banco local saiu na aula 11, mas um .env ou um .db
+# esquecido no disco continua fora do Git.
+.env
+*.db
+*.db-journal
