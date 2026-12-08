@@ -74,8 +74,19 @@ A tabela completa, com a função de cada regra, está em [`PERMISSOES.md`](PERM
    `FormularioDeVaga` recebe a ação, a vaga e o texto do botão. Descartamos ter dois
    formulários porque os campos são os mesmos, e qualquer correção (como a `key` que
    segura as listas depois de uma recusa) valeria só para um deles.
-4. **…** _(Ryann: uma decisão da frente 1 ou 4.)_
-5. **…** _(Gabriel: uma decisão da frente 3.)_
+4. **Ryann · a URL abre o mural já filtrado, e o filtro corre no navegador (frente 4).**
+   A busca da página inicial leva para `/vagas?busca=…&area=…`. O `MuralDeVagas` lê
+   esses dois valores com `useSearchParams` só como ponto de partida, e o `Catalogo`
+   filtra a lista que a página já entregou, em estado local. Assim o endereço pode ser
+   compartilhado e cada tecla não vira um pedido à API. Descartamos reescrever a URL a
+   cada tecla com `router.replace`: todas as vagas abertas já estão na tela, e a URL só
+   precisa dizer de onde a busca parte. Os números do topo saem do `GET /numeros` da API, e não da lista
+   filtrada.
+5. **Gabriel · as habilidades da candidatura são checkboxes com o mesmo `name`
+   (frente 3).** A Server Action recebe a lista com `FormData.getAll("habilidades")`.
+   Descartamos chips guardados em `useState`, porque eles exigiriam um campo escondido
+   sincronizado pelo navegador; com checkboxes, o formulário envia e valida no servidor
+   mesmo com o JavaScript desligado.
 
 ## O que quebrou no caminho
 
@@ -91,13 +102,22 @@ A tabela completa, com a função de cada regra, está em [`PERMISSOES.md`](PERM
 - **Adryano · depois de uma recusa, as listas do formulário de vaga voltavam para
   "Selecione".** O React 19 devolve os campos ao valor inicial depois do envio.
   Resolvemos com a `key` no `<form>` do `FormularioDeVaga` (aula 10).
-- **…** _(Ryann e Gabriel: um problema de cada frente.)_
+- **Ryann · a busca da página inicial não trocava o mural já aberto.** O `useState`
+  só lê o valor inicial: com o mural na tela, uma nova busca mudava a URL, mas a lista
+  continuava com o filtro antigo. Resolvemos na aula 08 com a `key` do `Catalogo`,
+  montada com `busca` e `area`: quando a URL muda, o React recria o catálogo com os
+  valores novos.
+- **Gabriel · na aula 06, a candidatura precisava de uma vaga que não estava no banco.**
+  As vagas da equipe vinham do JSON, e a tabela `Candidatura` do SQLite exigia a vaga
+  na tabela `Vaga`. O `guardarCandidatura` passou a copiar a vaga com `upsert` antes
+  de gravar, e as habilidades iam como texto com `JSON.stringify`. Na aula 09 a API
+  passou a conferir a vaga e a guardar a lista de verdade, e a cópia saiu.
 
 ## O que ficou de fora
 
-- **O `AUTH_SECRET` na Vercel** precisa ser conferido em Settings → Environment
-  Variables (e a `DATABASE_URL` pode sair). Sem ele, o login no site publicado dá
-  `MissingSecret`.
+- **O `AUTH_SECRET` na Vercel** fica em Settings → Environment Variables, no
+  ambiente Production. Sem ele, o login no site publicado dá `MissingSecret`. A
+  `DATABASE_URL` não é mais necessária.
 - **As vagas importadas da Nexo Dados, Ponte Digital, Orbit Mobile e Farol QA não
   têm dono**: nenhuma conta de exemplo fala por essas empresas, então ninguém as
   edita pelo painel. Só as da Aurora Tech são da Ana.
