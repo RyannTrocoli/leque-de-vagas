@@ -1,13 +1,13 @@
+import { cache } from "react";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { buscarPessoa } from "@/lib/api";
 import type { PessoaDaSessao } from "@/lib/permissoes";
 
-export async function usuarioAtual(): Promise<PessoaDaSessao | null> {
+/* QUEM ESTÁ AÍ? O crachá diz o id; a API diz o resto. O `cache` do React faz a
+   pergunta UMA vez por pedido, por mais que a página e a ação perguntem. */
+export const usuarioAtual = cache(async (): Promise<PessoaDaSessao | null> => {
   const sessao = await auth();
   const id = sessao?.user?.id;
   if (!id) return null;
-  return prisma.pessoa.findUnique({
-    where: { id },
-    select: { id: true, nome: true, email: true, papel: true, empresaSlug: true },
-  });
-}
+  return buscarPessoa(id);
+});

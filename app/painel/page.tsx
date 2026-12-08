@@ -7,7 +7,7 @@ import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import { podeArquivar, podeCandidatar, podeEditarEmpresa, podePublicar } from "@/lib/permissoes";
 import CardDeVaga from "@/components/CardDeVaga";
 import Botao, { estiloBotao } from "@/components/ui/Botao";
-import { prisma } from "@/lib/prisma";
+import { contarCandidaturas, listarCandidaturasDe, listarVagasDoAutor } from "@/lib/api";
 import { usuarioAtual } from "@/lib/sessao";
 
 export default async function Painel() {
@@ -15,18 +15,15 @@ export default async function Painel() {
   if (!quem) redirect("/login");
 
   const empresa = podePublicar(quem) ? quem.empresaSlug : null;
-  const [vagas, candidaturas] = await Promise.all([
-    empresa ? prisma.vaga.findMany({
-      where: { autorId: quem.id },
-      orderBy: { criadaEm: "desc" },
-      select: { id: true, titulo: true, autorId: true, arquivada: true, _count: { select: { candidaturas: true } } },
-    }) : [],
-    podeCandidatar(quem) ? prisma.candidatura.findMany({
-      where: { pessoaId: quem.id },
-      orderBy: { criadaEm: "desc" },
-      select: { id: true, vaga: { select: { id: true, titulo: true, arquivada: true } } },
-    }) : [],
+  // (aula 09) As duas listas vêm da API, já filtradas por quem está no painel.
+  const [vagasDoAutor, candidaturas] = await Promise.all([
+    empresa ? listarVagasDoAutor(quem.id) : [],
+    podeCandidatar(quem) ? listarCandidaturasDe(quem.id) : [],
   ]);
+  /* O _count do Prisma não existe na API. Escolhemos manter o número no painel
+     com o contarCandidaturas, um pedido por vaga: uma empresa tem poucas vagas. */
+  const totais = await Promise.all(vagasDoAutor.map((vaga) => contarCandidaturas(vaga.id)));
+  const vagas = vagasDoAutor.map((vaga, indice) => ({ ...vaga, candidaturas: totais[indice] }));
 
   return (
     <main className="mx-auto grid w-[min(calc(100%_-_2rem),72rem)] items-start gap-5 sm:w-[min(calc(100%_-_4rem),72rem)] md:grid-cols-[15.5rem_minmax(0,1fr)]">
@@ -59,7 +56,7 @@ export default async function Painel() {
               {vagas.map((vaga) => (
                 <CardDeVaga key={vaga.id} vaga={vaga} acao={
                   <div className="flex flex-wrap items-center gap-4">
-                    <p className="text-sm text-suave">{vaga._count.candidaturas} candidatura(s)</p>
+                    <p className="text-sm text-suave">{vaga.candidaturas} candidatura(s)</p>
                     {!vaga.arquivada && podeArquivar(quem, vaga) && (
                       <form action={arquivar}>
                         <input type="hidden" name="id" value={vaga.id} />
@@ -77,9 +74,12 @@ export default async function Painel() {
         <section className="space-y-4">
           {candidaturas.length === 0 && <div className="grid gap-4 rounded-xl border border-linha bg-superficie p-5"><p className="text-suave">Você ainda não enviou nenhuma candidatura.</p><Link className={estiloBotao("secundario")} href="/vagas">Buscar vagas</Link></div>}
           <ul className="grid gap-3">
-            {candidaturas.map(({ id, vaga }) => (
-              <li key={id} className="rounded-xl border border-linha bg-superficie p-5 font-bold [&_a]:underline">
-                {vaga.arquivada ? `${vaga.titulo} · Arquivada` : <Link href={`/vagas/${vaga.id}`}>{vaga.titulo}</Link>}
+            {candidaturas.map((c) => (
+              <li key={c.id} className="grid gap-1 rounded-xl border border-linha bg-superficie p-5 [&_a]:underline">
+                {/* c.vaga é null quando a vaga foi apagada: aí não há para onde levar. */}
+                <span className="font-bold">{c.vaga ? <Link href={`/vagas/${c.vaga.id}`}>{c.vaga.titulo}</Link> : "Vaga removida"}</span>
+                {/* enviadaEm chega como texto ISO pelo JSON: o Date nasce aqui. */}
+                <span className="text-sm text-suave">{c.vaga?.empresa ?? "—"} · enviada em {new Date(c.enviadaEm).toLocaleDateString("pt-BR")}</span>
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import BotaoCopiarLink from "@/components/BotaoCopiarLink";
 import DescricaoDaVaga from "@/components/DescricaoDaVaga";
 import FormularioDeCandidatura from "@/components/FormularioDeCandidatura";
-import { buscarVaga, contarCandidaturasDaVaga, listarVagas } from "@/lib/api";
+import { buscarVaga, contarCandidaturas, listarVagas } from "@/lib/api";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -15,7 +15,7 @@ export default async function PaginaDaVaga({ params }: Props) {
   const { id } = await params;
   const vaga = await buscarVaga(id);
   if (!vaga) notFound();
-  const totalDeCandidaturas = await contarCandidaturasDaVaga(vaga.id);
+  const totalDeCandidaturas = await contarCandidaturas(vaga.id);
 
   return (
     <main className="mx-auto w-[min(calc(100%_-_2rem),72rem)] sm:w-[min(calc(100%_-_4rem),72rem)] space-y-7">
