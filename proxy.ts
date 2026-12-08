@@ -5,4 +5,5 @@ export default auth((pedido) => {
   if (!pedido.auth?.user?.id) return NextResponse.redirect(new URL("/login", pedido.url));
 });
 
-export const config = { matcher: ["/painel", "/vagas/nova", "/empresas/:slug/editar"] };
+// (aula 10) A porta nova, /vagas/:id/editar, entra na lista do porteiro.
+export const config = { matcher: ["/painel", "/vagas/nova", "/vagas/:id/editar", "/empresas/:slug/editar"] };
