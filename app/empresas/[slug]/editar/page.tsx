@@ -5,6 +5,7 @@ import FormularioEmpresa from "@/components/FormularioEmpresa";
 import { buscarEmpresa } from "@/lib/api";
 import { podeEditarEmpresa } from "@/lib/permissoes";
 import { usuarioAtual } from "@/lib/sessao";
+import { salvarEmpresa } from "./acoes";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,7 +25,8 @@ export default async function EditarEmpresa({ params }: Props) {
         <Link className="w-fit text-sm font-bold text-suave-hero hover:underline focus-visible:outline-destaque" href="/painel">Voltar ao painel</Link>
         <h1>Editar {empresa.nome}</h1>
       </header>
-      <FormularioEmpresa empresa={empresa} />
+      {/* O slug fica preso na ação pelo .bind, no servidor: o navegador não tem campo para trocar. */}
+      <FormularioEmpresa empresa={empresa} acao={salvarEmpresa.bind(null, empresa.slug)} />
     </main>
   );
 }

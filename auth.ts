@@ -1,8 +1,7 @@
-import { compare } from "bcryptjs";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { conferirLogin } from "@/lib/api";
 
 const credenciais = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
@@ -15,11 +14,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: { email: {}, senha: {} },
+      // A ÚNICA função que decide se a pessoa é quem diz ser. null = não conferiu.
       async authorize(dados) {
         const resultado = credenciais.safeParse(dados);
         if (!resultado.success) return null;
-        const pessoa = await prisma.pessoa.findUnique({ where: { email: resultado.data.email } });
-        if (!pessoa || !(await compare(resultado.data.senha, pessoa.senhaHash))) return null;
+        // (aula 09) Quem confere agora é a API, no POST /sessoes. O bcrypt e o prisma saíram daqui.
+        const pessoa = await conferirLogin(resultado.data.email, resultado.data.senha);
+        if (!pessoa) return null;
         return { id: pessoa.id };
       },
     }),

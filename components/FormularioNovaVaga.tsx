@@ -27,7 +27,7 @@ export default function FormularioNovaVaga() {
       </div>
       <Campo name="local" rotulo="Modelo de trabalho ou cidade" erro={estado.erros.local} defaultValue={estado.valores.local} placeholder="Ex.: Remoto" />
       <label className="flex items-start gap-2 text-sm font-semibold">
-        <input className="mt-0.5 size-4 shrink-0 accent-marca" type="checkbox" name="aceitaIniciante" defaultChecked={estado.valores.aceitaIniciante === "true"} />
+        <input className="mt-0.5 size-4 shrink-0 accent-marca" type="checkbox" name="aceitaIniciante" defaultChecked={estado.valores.aceitaIniciante === "on"} />
         Aceita pessoas sem experiência profissional na área
       </label>
       <CampoLongo name="descricao" rotulo="Descrição" rows={8} erro={estado.erros.descricao} defaultValue={estado.valores.descricao} />

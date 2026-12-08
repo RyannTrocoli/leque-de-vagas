@@ -1,11 +1,10 @@
 "use server";
 
-import { Prisma } from "@prisma/client";
-import { hash } from "bcryptjs";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signIn } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { guardarPessoa } from "@/lib/api";
+import { porCampo } from "@/lib/formulario";
 import { usuarioAtual } from "@/lib/sessao";
 import type { Estado } from "@/lib/tipos";
 
@@ -18,22 +17,24 @@ const esquema = z.object({
 
 export async function cadastrar(_: Estado, dados: FormData): Promise<Estado> {
   if (await usuarioAtual()) redirect("/painel");
+  // A senha nunca volta para a tela.
   const valores = { nome: String(dados.get("nome") ?? ""), email: String(dados.get("email") ?? "") };
   const resultado = esquema.safeParse({ ...valores, senha: dados.get("senha") });
   if (!resultado.success) {
-    const erros = Object.fromEntries(resultado.error.issues.map((erro) => [erro.path[0], erro.message]));
-    return { ok: false, erros, valores, mensagem: "Confira os campos destacados." };
+    return { ok: false, erros: porCampo(resultado.error), valores, mensagem: "Confira os campos destacados." };
   }
-
   const { nome, email, senha } = resultado.data;
-  const senhaHash = await hash(senha, 12);
-  try {
-    await prisma.pessoa.create({ data: { nome, email, senhaHash, papel: "candidata" } });
-  } catch (erro) {
-    if (!(erro instanceof Prisma.PrismaClientKnownRequestError) || erro.code !== "P2002") throw erro;
-    return { ok: false, valores, erros: { email: "Já existe uma conta com esse e-mail." } };
+
+  /* (aula 09) O PAPEL NÃO VEM DO FORMULÁRIO, e nem vai para a API: sem papel,
+     ela cria a conta como candidata. O hash, quem faz é ela. O e-mail repetido,
+     quem recusa também: 409, com a mensagem embaixo do campo. */
+  const gravou = await guardarPessoa({ nome, email, senha });
+  if (!gravou.ok) {
+    const temCampo = Object.keys(gravou.erros).length > 0;
+    return { ok: false, erros: gravou.erros, valores, mensagem: temCampo ? undefined : gravou.mensagem };
   }
 
+  // Cadastrou, já entra: o mesmo signIn da aula 07, que agora confere na API.
   await signIn("credentials", { email, senha, redirectTo: "/painel" });
   return { ok: true, erros: {}, valores: {} };
 }

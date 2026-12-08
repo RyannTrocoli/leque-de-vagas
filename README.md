@@ -1,20 +1,20 @@
 # leque-de-vagas
 
+- **Os dados:** a [API do Leque de Vagas](https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/docs), na gaveta da equipe **`leque-de-vagas`**: `https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/leque-de-vagas`. Desde a aula 09, as vagas, as empresas, as contas e as candidaturas moram lá. O localhost de cada pessoa e o site publicado leem e gravam o mesmo dado.
+
 ## Como rodar
 
 Requisito: Node.js 20.9 ou mais recente.
 
 ```bash
 npm install
-cp .env.example .env
-npm run db:setup
-npx prisma db seed
+cp .env.example .env.local
 npm run dev
 ```
 
-Abra `http://localhost:3000`. O `npm install` já gera o cliente do Prisma (`postinstall`), e o `db:setup` aplica as migrations no SQLite local (`dev.db`, fora do Git).
+Preencha o `AUTH_SECRET` do `.env.local` com `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. O banco local não é mais necessário: os dados vêm da API.
 
-Gere o segredo com `npx auth secret` antes de usar o login. O seed local cria Ana (`ana@exemplo.com`, Aurora Tech), Bruno (`bruno@exemplo.com`, Nexo Dados) e Carla (`carla@exemplo.com`, candidata). A senha de demonstração é `leque1234`. Consulte [as regras de acesso](PERMISSOES.md).
+Para entrar, use as contas de exemplo da API (senha `leque1234`): Ana (`ana@exemplo.com`, Aurora Tech) e Bruno (`bruno@exemplo.com`, Nuvem Rosa) publicam vagas; Carla (`carla@exemplo.com`) é candidata. Ou crie uma conta em `/cadastro`. Consulte [as regras de acesso](PERMISSOES.md).
 
 ## Equipe e frentes
 
@@ -50,17 +50,18 @@ A equipe tem três pessoas. Combinado com a professora, a frente 4 é rotativa e
 
 ## O estado do projeto
 
-As vagas publicadas vêm de `dados/vagas.json` no GitHub e são reunidas às vagas gravadas no SQLite local. O banco vence quando o mesmo ID aparece nas duas fontes. Uma vaga nova acrescentada ao JSON pode levar até **60 segundos** para aparecer por causa da revalidação configurada no `fetch`.
+Desde a aula 09 as vagas vêm da API da equipe, lidas pelo `lib/api.ts` com `revalidate: 60` e a etiqueta `vagas`. Quem publica ou arquiva pelo site vê a mudança na hora, pelo `updateTag("vagas")` da Server Action; o que é gravado por fora do site (pela documentação da API ou pelo localhost de outra pessoa) leva até **60 segundos** para aparecer.
 
-O arquivamento preserva o registro no banco e o esconde do mural. Isso permite manter o histórico e impedir que uma vaga do JSON volte a aparecer após a próxima atualização.
+O arquivamento é um `PATCH` que marca `arquivada: true`: a vaga sai do mural e dos números, que a API conta no `GET /numeros`, e continua abrindo pelo endereço dela. Nada é apagado, e as candidaturas ficam.
 
-O resultado de `npm run build` será registrado aqui quando a base Next.js e as dependências forem integradas pelas frentes responsáveis. O SQLite local não mantém gravações na Vercel; a publicação da aula 06 precisa de um banco hospedado.
+Se a API sair do ar, o `ler()` lança o erro e o mural mostra o `app/vagas/error.tsx`, com o botão de tentar de novo, e não uma página em branco.
 
 ## Base do projeto
 
 - Next.js 16 com App Router, TypeScript, ESLint e alias `@/*`. A aula 08 usa Tailwind CSS 4 com tokens em `app/globals.css`.
 - `cacheComponents` fica desligado no `next.config.ts`. O projeto segue o modelo das aulas 04 a 06: `fetch` com `revalidate`, `generateStaticParams` e rotas estáticas (○/●) e dinâmicas (ƒ).
-- Prisma fixado na versão 6, porque o `schema.prisma` usa `url = env("DATABASE_URL")`, formato que a versão 7 não aceita mais.
+- Prisma fixado na versão 6, porque o `schema.prisma` usa `url = env("DATABASE_URL")`, formato que a versão 7 não aceita mais. Desde a aula 09 nenhuma página usa o Prisma; o pacote e a pasta `prisma/` saem na aula 11.
+- Next.js fixado na **16.4.6**: o build da 16.4.1 parava com um aviso de segurança (as falhas publicadas atingem as versões 16.0.0 a 16.4.4). A 16.4.6 é um patch da mesma linha.
 
 ## O design do projeto
 
@@ -107,14 +108,14 @@ As páginas `/empresas`, `/empresas/[slug]` e `/editar` continuam no servidor: e
 
 **O que decidimos não guardar em estado:** a aba guarda um texto só (`"sobre"` ou `"vagas"`), e não dois booleanos que poderiam ficar os dois verdadeiros. A contagem "Vagas (n)" sai de `vagas.length`, que a página manda por prop; número que dá para contar não vira estado.
 
-**Dados das empresas:** vêm de `dados/empresas.json` com `revalidate` de **1 hora**, porque perfil de empresa muda bem menos que vaga. Se a rede falhar, o projeto usa a cópia local do mesmo arquivo.
+**Dados das empresas:** desde a aula 09 vêm da API (`GET /empresas`), com a etiqueta `empresas`. Até a aula 08 eram duas fontes, o `dados/empresas.json` e o SQLite, com a regra "o banco vence"; a regra saiu junto com o `upsert`, porque agora só existe uma fonte. Detalhes no [`DADOS.md`](DADOS.md).
 
 **Edição do perfil:**
 
 - Sucesso aparece na própria tela, sem `redirect`, porque a pessoa pode continuar editando. Criar vaga redireciona porque ali a tarefa terminou.
-- A ação revalida `/empresas` **e** `/empresas/[slug]`: são rotas com cache próprio, e avisar só uma deixaria a outra com o nome antigo.
-- O `slug` não é editável, porque é ele que liga a empresa às vagas (`empresaSlug`).
-- A partir da aula 06 a edição grava no banco. Quando o mesmo slug existe no JSON e no banco, **o banco vence**. A justificativa está no [`DADOS.md`](DADOS.md).
+- Salvar é um `PUT /empresas/{slug}` na API. Depois, a ação avisa duas etiquetas: `empresas` (a página da empresa) e `vagas`, porque a API troca o nome da empresa dentro das vagas dela, e o mural precisa mostrar o nome novo.
+- O `slug` não é editável, porque é ele que liga a empresa às vagas (`empresaSlug`). Ele chega à ação pelo `.bind` da página, e não por um campo escondido: o navegador não tem o que trocar. Mesmo assim a ação confere, com o `podeEditarEmpresa`, se quem está na sessão fala por aquela empresa.
+- O Zod confere o formulário antes, e a API confere de novo (nome de 2 a 80 caracteres, por exemplo). O que passa no Zod e a API recusa aparece embaixo do campo.
 
 ## Frente 3 · Pessoa e candidatura
 
