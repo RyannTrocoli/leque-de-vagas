@@ -121,7 +121,8 @@ A tabela completa, com a função de cada regra, está em [`PERMISSOES.md`](PERM
 - **As vagas importadas da Nexo Dados, Ponte Digital, Orbit Mobile e Farol QA não
   têm dono**: nenhuma conta de exemplo fala por essas empresas, então ninguém as
   edita pelo painel. Só as da Aurora Tech são da Ana.
-- **Os prints de cada frente** para a correção ainda vão entrar nas descrições dos PRs.
+- **Os prints de cada frente**, tirados no endereço público, estão em
+  [`docs/prints`](docs/prints). O nome de cada arquivo começa pelo número da frente.
 
 ---
 
